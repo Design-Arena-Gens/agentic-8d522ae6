@@ -1,0 +1,54 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}{{ post.title }} - Django Blog{% endblock %}
+
+{% block content %}
+<article class="post-detail">
+    <h2>{{ post.title }}</h2>
+    <p class="post-meta">
+        By {{ post.author.username }} on {{ post.published_date|date:"F d, Y" }}
+    </p>
+    <div class="post-content">
+        {{ post.content|linebreaks }}
+    </div>
+</article>
+
+<section class="comments">
+    <h3>Comments ({{ comments.count }})</h3>
+
+    {% if comments %}
+        {% for comment in comments %}
+        <div class="comment">
+            <p class="comment-author">{{ comment.author }} said:</p>
+            <p class="comment-date">{{ comment.created_date|date:"F d, Y \a\t H:i" }}</p>
+            <p class="comment-content">{{ comment.content }}</p>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p>No comments yet. Be the first to comment!</p>
+    {% endif %}
+
+    <div class="comment-form">
+        <h4>Leave a Comment</h4>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="author">Name:</label>
+                <input type="text" id="author" name="author" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label for="content">Comment:</label>
+                <textarea id="content" name="content" rows="5" required></textarea>
+            </div>
+            <button type="submit">Submit Comment</button>
+            <p class="form-note">Your comment will be visible after approval.</p>
+        </form>
+    </div>
+</section>
+
+<a href="{% url 'post_list' %}" class="back-link">&larr; Back to all posts</a>
+{% endblock %}
